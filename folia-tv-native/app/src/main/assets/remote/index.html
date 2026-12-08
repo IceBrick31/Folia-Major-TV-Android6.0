@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Folia TV 手机遥控与点歌台</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #09090b; color: #f4f4f5; font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans SC', sans-serif; }
+    header { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: rgba(9,9,11,.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,.08); }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .bar { width: 7px; height: 18px; border-radius: 3px; }
+    h1 { margin: 0; font-size: 16px; }
+    .sub { margin: 2px 0 0; font-size: 11px; color: #a1a1aa; }
+    main { max-width: 580px; margin: 0 auto; padding: 14px 14px 48px; }
+    .card { background: #14161e; border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    .card h2 { margin: 0 0 12px; font-size: 14px; color: #d4d4d8; }
+    .now-title { font-size: 18px; font-weight: 800; }
+    .now-meta { font-size: 12px; color: #a1a1aa; margin-top: 4px; }
+    .range { width: 100%; margin: 12px 0 10px; accent-color: #f7c918; }
+    .transport { display: flex; justify-content: center; gap: 16px; margin-bottom: 12px; }
+    .circle { width: 52px; height: 52px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.08); color: #fff; font-size: 20px; cursor: pointer; }
+    .circle.primary { width: 62px; height: 62px; background: #f7c918; color: #09090b; border-color: #f7c918; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.08); color: #f4f4f5; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn.active, .btn.primary { background: #f7c918; color: #09090b; border-color: #f7c918; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .tab { padding: 10px 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: #14161e; color: #a1a1aa; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tab.active { background: #f7c918; color: #09090b; border-color: #f7c918; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .search-box { display: flex; gap: 8px; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: #09090b; color: #fff; font-size: 14px; }
+    .track-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .track { width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05); color: #f4f4f5; cursor: pointer; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; background: rgba(247,201,24,.18); color: #f7c918; margin-left: 6px; }
+    .form { display: flex; flex-direction: column; gap: 11px; }
+    .form label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #a1a1aa; }
+    .toast { color: #f7c918; font-size: 13px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="bar" style="background:#e3342a"></span>
+      <span class="bar" style="background:#f7c918"></span>
+      <span class="bar" style="background:#1f5bc6"></span>
+      <div>
+        <h1>Folia TV 点歌遥控台</h1>
+        <p id="status" class="sub">正在连接电视...</p>
+      </div>
+    </div>
+    <button class="btn primary" onclick="cmd({type:'play-demo'})">✨ 演示</button>
+  </header>
+
+  <main>
+    <section class="card">
+      <div id="title" class="now-title">Folia TV</div>
+      <div id="meta" class="now-meta">等待点歌</div>
+      <input id="seek" class="range" type="range" min="0" max="100" value="0" />
+      <div class="transport">
+        <button class="circle" onclick="cmd({type:'previous'})">⏮</button>
+        <button id="playBtn" class="circle primary" onclick="cmd({type:'play-pause'})">▶</button>
+        <button class="circle" onclick="cmd({type:'next'})">⏭</button>
+      </div>
+      <div class="row">
+        <button class="btn" onclick="cmd({type:'seek-delta',deltaSec:-15})">⏪ -15s</button>
+        <button class="btn" onclick="cmd({type:'seek-delta',deltaSec:15})">⏩ +15s</button>
+        <button class="btn" onclick="cmd({type:'offset-delta',deltaMs:-200})">歌词 -0.2s</button>
+        <button class="btn" onclick="cmd({type:'offset-delta',deltaMs:200})">歌词 +0.2s</button>
+        <button class="btn" onclick="cmd({type:'loop'})" id="loopBtn">🔁 循环</button>
+        <button class="btn" onclick="cmd({type:'ai-theme'})">🎨 AI 配色</button>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-p="p-search">全源搜歌</button>
+      <button class="tab" data-p="p-vis">12种动效</button>
+      <button class="tab" data-p="p-local">本地/U盘</button>
+      <button class="tab" data-p="p-cfg">音源/AI配置</button>
+    </nav>
+
+    <section id="p-search" class="panel active">
+      <div class="card">
+        <h2>全源聚合搜歌（点歌直推电视播放）</h2>
+        <form id="searchForm" class="search-box">
+          <input id="searchInput" type="search" placeholder="搜歌名、歌手（本地/Navidrome/网易云/QQ/酷狗）" />
+          <button class="btn primary" type="submit" style="white-space:nowrap">搜索</button>
+        </form>
+        <div id="searchList" class="track-list"><p class="sub">输入关键词搜索并点击直接推送到电视舞台播放。</p></div>
+      </div>
+    </section>
+
+    <section id="p-vis" class="panel">
+      <div class="card">
+        <h2>切换 12 种 Folia 全屏歌词动效</h2>
+        <div id="visGrid" class="grid3"></div>
+      </div>
+      <div class="card">
+        <h2>切换背景氛围与双语字幕</h2>
+        <div id="bgGrid" class="row" style="margin-bottom:10px"></div>
+        <div id="subGrid" class="row"></div>
+      </div>
+    </section>
+
+    <section id="p-local" class="panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2 style="margin:0">电视存储 & U 盘曲库</h2>
+          <button class="btn primary" onclick="loadLocal(true)">🔄 重新扫描</button>
+        </div>
+        <div id="localList" class="track-list"><p class="sub">点击“重新扫描”读取电视与 U 盘音乐。</p></div>
+      </div>
+    </section>
+
+    <section id="p-cfg" class="panel">
+      <form id="cfgForm" class="card form">
+        <h2>音源服务器与 AI 主题配置（手机打字直写电视）</h2>
+        <label><span>Navidrome / OpenSubsonic 地址</span><input name="navidromeUrl" type="url" placeholder="http://192.168.1.10:4533" /></label>
+        <label><span>Navidrome 用户名</span><input name="navidromeUsername" type="text" placeholder="admin" /></label>
+        <label><span>Navidrome 密码</span><input name="navidromePassword" type="password" /></label>
+        <label><span>网易云 API 地址 (NeteaseCloudMusicApiEnhanced)</span><input name="neteaseApiBase" type="url" placeholder="http://192.168.1.10:3300" /></label>
+        <label><span>QQ 音乐 API 地址 (qq-music-api)</span><input name="qqApiBase" type="url" placeholder="http://192.168.1.10:3200" /></label>
+        <label><span>酷狗 API 地址 (KuGouMusicApi)</span><input name="kugouApiBase" type="url" placeholder="http://192.168.1.10:3000" /></label>
+        <label><span>AI 主题供应商</span>
+          <select name="aiProvider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI 兼容 (DeepSeek/Qwen/Kimi/ChatGPT)</option></select>
+        </label>
+        <label><span>AI API 地址（留空使用默认官方接口）</span><input name="aiApiBase" type="url" placeholder="https://api.deepseek.com/v1" /></label>
+        <label><span>AI API Key</span><input name="aiApiKey" type="password" placeholder="sk-... 或 AIza..." /></label>
+        <label><span>AI 模型名</span><input name="aiModel" type="text" placeholder="gemini-2.5-flash / deepseek-chat" /></label>
+        <label><span>电视边缘安全距 Overscan (px: 0-80)</span><input name="overscanPx" type="number" min="0" max="80" value="20" /></label>
+        <button class="btn primary" type="submit" style="padding:12px">💾 保存并立即同步到电视</button>
+        <div id="cfgToast" class="toast"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const VIS = [
+      ['classic','经典'],['lumiere','绘光'],['fume','浮名'],['partita','云阶'],
+      ['cadenza','心象'],['pendolo','时计'],['monet','莫奈'],['tilt','倾诉'],
+      ['diorama','镜台'],['nebbia','雾笺'],['hanabi','花火'],['still','静']
+    ];
+    const BGS = [['fluid','流光'],['latent','隐现'],['cover_blur','封面柔焦'],['obsidian','纯黑']];
+    const SUBS = [['translation','译文'],['romanization','音译'],['both','双语'],['none','关闭字幕']];
+    let state = {};
+
+    function fmt(s){ if(!Number.isFinite(s)||s<=0) return '0:00'; return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }
+
+    async function cmd(payload){
+      const r = await fetch('/api/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      if(r.ok){ const d = await r.json(); if(d.snapshot) applyState(d.snapshot); }
+    }
+
+    function applyState(s){
+      state = s;
+      document.getElementById('status').textContent = '已连接电视 · ' + (s.moodLabel || '流畅运行');
+      document.getElementById('title').textContent = s.title || 'Folia TV';
+      document.getElementById('meta').textContent = `${s.artist || ''} · ${fmt(s.currentTimeSec)} / ${fmt(s.durationSec)} · 歌词:${s.lyricSource || '无'} · 偏移 ${s.lyricOffsetMs || 0}ms`;
+      document.getElementById('playBtn').textContent = s.isPlaying ? '⏸' : '▶';
+      const seek = document.getElementById('seek');
+      if(s.durationSec > 0){ seek.max = Math.floor(s.durationSec); seek.value = Math.floor(s.currentTimeSec || 0); }
+      renderPickers();
+    }
+
+    function renderPickers(){
+      const vg = document.getElementById('visGrid'); vg.innerHTML = '';
+      VIS.forEach(([id,lbl])=>{
+        const b = document.createElement('button'); b.className = 'btn' + (state.visualizerMode===id?' active':'');
+        b.textContent = lbl; b.onclick = ()=>cmd({type:'set-visualizer',mode:id}); vg.appendChild(b);
+      });
+      const bg = document.getElementById('bgGrid'); bg.innerHTML = '';
+      BGS.forEach(([id,lbl])=>{
+        const b = document.createElement('button'); b.className = 'btn' + (state.backgroundMode===id?' active':'');
+        b.textContent = lbl; b.onclick = ()=>cmd({type:'set-background',mode:id}); bg.appendChild(b);
+      });
+      const sg = document.getElementById('subGrid'); sg.innerHTML = '';
+      SUBS.forEach(([id,lbl])=>{
+        const b = document.createElement('button'); b.className = 'btn' + (state.subtitleMode===id?' active':'');
+        b.textContent = lbl; b.onclick = ()=>cmd({type:'set-subtitle',mode:id}); sg.appendChild(b);
+      });
+    }
+
+    function renderTrackList(el, tracks){
+      el.innerHTML = '';
+      if(!tracks.length){ el.innerHTML = '<p class="sub">暂无结果。</p>'; return; }
+      tracks.forEach(t=>{
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'track';
+        b.innerHTML = `<div><strong>${t.title}</strong><span class="badge">${t.sourceLabel||t.source}</span>${t.hasLocalLyric?'<span class="badge">本地词</span>':''}</div><div class="sub">${t.artist} · ${t.album||t.storageLabel||''}</div>`;
+        b.onclick = async ()=>{
+          await fetch('/api/play-track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:t.id})});
+          refresh();
+        };
+        el.appendChild(b);
+      });
+    }
+
+    async function loadLocal(rescan){
+      const el = document.getElementById('localList');
+      el.innerHTML = '<p class="sub">正在扫描电视存储与 U 盘...</p>';
+      const r = await fetch(rescan ? '/api/local/scan' : '/api/local/tracks', {method: rescan ? 'POST' : 'GET'});
+      const d = await r.json();
+      renderTrackList(el, d.tracks || []);
+    }
+
+    async function refresh(){
+      try { const r = await fetch('/api/state'); if(r.ok) applyState(await r.json()); } catch { document.getElementById('status').textContent = '重连电视中...'; }
+    }
+
+    async function loadCfg(){
+      try {
+        const cfg = await (await fetch('/api/config')).json();
+        const f = document.getElementById('cfgForm');
+        Object.keys(cfg).forEach(k=>{ const el = f.elements.namedItem(k); if(el) el.value = cfg[k] ?? ''; });
+      } catch {}
+    }
+
+    document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active'); document.getElementById(t.dataset.p).classList.add('active');
+      if(t.dataset.p==='p-local') loadLocal(false);
+    });
+
+    document.getElementById('seek').onchange = e => cmd({type:'seek', timeSec: Number(e.target.value)});
+    document.getElementById('searchForm').onsubmit = async e => {
+      e.preventDefault();
+      const q = document.getElementById('searchInput').value.trim(); if(!q) return;
+      const el = document.getElementById('searchList'); el.innerHTML = '<p class="sub">全源搜索中...</p>';
+      const d = await (await fetch('/api/search?q=' + encodeURIComponent(q))).json();
+      renderTrackList(el, d.tracks || []);
+    };
+    document.getElementById('cfgForm').onsubmit = async e => {
+      e.preventDefault();
+      const f = e.target;
+      const body = {};
+      ['navidromeUrl','navidromeUsername','navidromePassword','neteaseApiBase','qqApiBase','kugouApiBase','aiProvider','aiApiBase','aiApiKey','aiModel'].forEach(k=>body[k]=f.elements.namedItem(k).value.trim());
+      body.overscanPx = Number(f.elements.namedItem('overscanPx').value) || 20;
+      await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const toast = document.getElementById('cfgToast'); toast.textContent = '✅ 已同步写入电视！';
+      setTimeout(()=>toast.textContent='', 3000);
+    };
+
+    renderPickers(); loadCfg(); refresh(); setInterval(refresh, 1300);
+  </script>
+</body>
+</html>

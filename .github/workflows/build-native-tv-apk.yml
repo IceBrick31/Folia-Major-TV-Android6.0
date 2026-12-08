@@ -4,9 +4,6 @@ on:
   workflow_dispatch: {}
   push:
     branches: ["main", "master"]
-    paths:
-      - "folia-tv-native/**"
-      - ".github/workflows/build-native-tv-apk.yml"
 
 jobs:
   build-native-apk:
@@ -16,6 +13,18 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Locate Android Gradle project directory
+        id: locate
+        run: |
+          GRADLE_DIR=$(find . -maxdepth 3 -name "settings.gradle.kts" -printf '%h\n' | head -n 1)
+          if [ -z "$GRADLE_DIR" ]; then
+            echo "Could not find settings.gradle.kts in repository!"
+            ls -la
+            exit 1
+          fi
+          echo "Found Gradle project at: $GRADLE_DIR"
+          echo "dir=$GRADLE_DIR" >> "$GITHUB_OUTPUT"
 
       - name: Setup JDK 17 (Temurin)
         uses: actions/setup-java@v4
@@ -35,17 +44,17 @@ jobs:
           gradle-version: "8.11.1"
 
       - name: Run Kotlin unit tests (LyricParser & Navidrome auth)
-        working-directory: folia-tv-native
+        working-directory: ${{ steps.locate.outputs.dir }}
         run: |
           gradle testDebugUnitTest
 
       - name: Build Debug APK (minSdk 23 / Android 6.0+)
-        working-directory: folia-tv-native
+        working-directory: ${{ steps.locate.outputs.dir }}
         run: |
           gradle assembleDebug
 
       - name: Build Signed Release APK (optional)
-        working-directory: folia-tv-native
+        working-directory: ${{ steps.locate.outputs.dir }}
         env:
           FOLIA_TV_KEYSTORE_BASE64: ${{ secrets.FOLIA_TV_KEYSTORE_BASE64 }}
           FOLIA_TV_KEYSTORE_PASSWORD: ${{ secrets.FOLIA_TV_KEYSTORE_PASSWORD }}
@@ -60,8 +69,9 @@ jobs:
           fi
 
       - name: Verify APK minSdk=23 & Leanback TV manifest
+        working-directory: ${{ steps.locate.outputs.dir }}
         run: |
-          APK_PATH=$(find folia-tv-native/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          APK_PATH=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
           echo "Built Native APK: $APK_PATH"
           ls -lh "$APK_PATH"
           AAPT2=$(find "$ANDROID_HOME/build-tools" -name "aapt2" | sort -V | tail -n 1)
@@ -72,6 +82,6 @@ jobs:
         with:
           name: folia-tv-native-apk
           path: |
-            folia-tv-native/app/build/outputs/apk/debug/*.apk
-            folia-tv-native/app/build/outputs/apk/release/*.apk
+            ${{ steps.locate.outputs.dir }}/app/build/outputs/apk/debug/*.apk
+            ${{ steps.locate.outputs.dir }}/app/build/outputs/apk/release/*.apk
           if-no-files-found: error

@@ -1,0 +1,18 @@
+# Local cloned reference repositories (GitHub Actions checks out folia-major cleanly)
+references/
+github-upload/
+
+# Node & build artifacts
+node_modules/
+folia-tv/node_modules/
+folia-tv/dist/
+folia-tv/.tmp-patch-test/
+build-upstream/
+
+# Android Gradle build outputs & local keystores
+folia-tv/android/.gradle/
+folia-tv/android/build/
+folia-tv/android/app/build/
+folia-tv/android/local.properties
+*.keystore
+*.jks

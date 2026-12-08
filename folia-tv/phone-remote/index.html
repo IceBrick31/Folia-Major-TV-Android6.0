@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Folia TV 手机遥控器</title>
+  <link rel="stylesheet" href="./remote.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-dot" style="background:#e3342a"></span>
+      <span class="brand-dot" style="background:#f7c918"></span>
+      <span class="brand-dot" style="background:#1f5bc6"></span>
+      <div>
+        <h1>Folia TV 遥控</h1>
+        <p id="conn-status">正在连接电视...</p>
+      </div>
+    </div>
+    <button id="btn-toggle-hud" class="pill-btn" type="button">📺 电视菜单</button>
+  </header>
+
+  <main class="container">
+    <!-- Now Playing Card -->
+    <section class="card now-card">
+      <div class="now-row">
+        <img id="now-cover" class="cover" alt="" />
+        <div class="now-meta">
+          <div id="now-title" class="now-title">未在播放</div>
+          <div id="now-artist" class="now-artist">在电视端或下方点歌开始播放</div>
+          <div id="now-extra" class="now-extra">0:00 / 0:00</div>
+        </div>
+      </div>
+
+      <input id="seek-range" class="range-input" type="range" min="0" max="100" value="0" />
+
+      <div class="transport-row">
+        <button class="icon-btn" data-cmd="previous" type="button">⏮</button>
+        <button class="icon-btn primary" id="btn-play-pause" data-cmd="play-pause" type="button">▶</button>
+        <button class="icon-btn" data-cmd="next" type="button">⏭</button>
+      </div>
+
+      <div class="mini-row">
+        <button class="chip-btn" data-seek="-15" type="button">⏪ -15s</button>
+        <button class="chip-btn" data-seek="15" type="button">⏩ +15s</button>
+        <button class="chip-btn" data-offset="-200" type="button">歌词 -0.2s</button>
+        <button class="chip-btn" data-offset="200" type="button">歌词 +0.2s</button>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="seg-tabs" role="tablist">
+      <button class="seg-tab active" data-panel="panel-dpad" type="button">遥控 / 搜歌</button>
+      <button class="seg-tab" data-panel="panel-vis" type="button">18 种动效</button>
+      <button class="seg-tab" data-panel="panel-local" type="button">本地 / U盘</button>
+      <button class="seg-tab" data-panel="panel-config" type="button">音源配置</button>
+    </nav>
+
+    <!-- Panel 1: Search & Virtual D-Pad -->
+    <section id="panel-dpad" class="panel active">
+      <div class="card">
+        <h2>快速搜歌（推送到电视搜索）</h2>
+        <form id="search-form" class="search-row">
+          <input id="search-input" type="search" placeholder="输入歌名、歌手或专辑..." autocomplete="off" />
+          <button class="primary-btn" type="submit">搜索</button>
+        </form>
+        <div class="mini-row" style="margin-top:10px">
+          <button class="chip-btn" data-view="home" type="button">🏠 首页</button>
+          <button class="chip-btn" data-view="player" type="button">✨ 歌词舞台</button>
+          <button class="chip-btn" data-view="lattice" type="button">🎞 曲墙队列</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>虚拟遥控方向键</h2>
+        <div class="dpad-grid">
+          <span class="empty"></span>
+          <button class="dpad-btn" data-dpad="up" type="button">▲</button>
+          <span class="empty"></span>
+          <button class="dpad-btn" data-dpad="left" type="button">◀</button>
+          <button class="dpad-btn ok" data-dpad="center" type="button">OK</button>
+          <button class="dpad-btn" data-dpad="right" type="button">▶</button>
+          <button class="dpad-btn" data-dpad="back" type="button">返回</button>
+          <button class="dpad-btn" data-dpad="down" type="button">▼</button>
+          <button class="dpad-btn" data-dpad="menu" type="button">菜单</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 2: Visualizers & Backgrounds -->
+    <section id="panel-vis" class="panel">
+      <div class="card">
+        <h2>切换全屏歌词动效 (18)</h2>
+        <div id="vis-grid" class="chip-grid"></div>
+      </div>
+      <div class="card">
+        <h2>切换背景氛围 (6)</h2>
+        <div id="bg-grid" class="chip-grid"></div>
+      </div>
+    </section>
+
+    <!-- Panel 3: Local & USB Music -->
+    <section id="panel-local" class="panel">
+      <div class="card">
+        <div class="row-between">
+          <h2>电视本机与 U 盘曲库</h2>
+          <button id="btn-scan-local" class="primary-btn" type="button">🔄 扫描</button>
+        </div>
+        <div id="local-list" class="track-list">
+          <p class="muted">点击“扫描”读取电视存储与 U 盘音乐（自动识别同目录 .lrc/.yrc/.qrc/.ttml 歌词）</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 4: Sources & Server Config -->
+    <section id="panel-config" class="panel">
+      <form id="config-form" class="card form-stack">
+        <h2>多音源与自托管配置（直接写入电视）</h2>
+        <p class="muted">手机端打字更方便，保存后自动同步至电视端并启用本地原生 CORS 代理。</p>
+
+        <label>
+          <span>网易云 API 地址 (NeteaseCloudMusicApiEnhanced)</span>
+          <input name="neteaseApiBase" type="url" placeholder="http://192.168.1.10:3300" />
+        </label>
+        <label>
+          <span>QQ 音乐 API 地址 (qq-music-api)</span>
+          <input name="qqApiBase" type="url" placeholder="http://192.168.1.10:3200" />
+        </label>
+        <label>
+          <span>酷狗音乐 API 地址 (KuGouMusicApi)</span>
+          <input name="kugouApiBase" type="url" placeholder="http://192.168.1.10:3000" />
+        </label>
+        <label>
+          <span>Navidrome / OpenSubsonic 地址</span>
+          <input name="navidromeUrl" type="url" placeholder="http://192.168.1.10:4533" />
+        </label>
+        <label>
+          <span>Navidrome 用户名</span>
+          <input name="navidromeUsername" type="text" placeholder="admin" />
+        </label>
+        <label>
+          <span>Navidrome 密码</span>
+          <input name="navidromePassword" type="password" placeholder="••••••" />
+        </label>
+        <label class="checkbox-row">
+          <input name="useNativeCorsProxy" type="checkbox" checked />
+          <span>启用 Android 原生 CORS 代理（解决自托管接口跨域）</span>
+        </label>
+        <label class="checkbox-row">
+          <input name="keepScreenOn" type="checkbox" checked />
+          <span>播放时保持电视屏幕常亮</span>
+        </label>
+        <label>
+          <span>电视边缘安全距 Overscan (px: 0-80)</span>
+          <input name="overscanPx" type="number" min="0" max="80" value="24" />
+        </label>
+
+        <button class="primary-btn full" type="submit">💾 保存并推送到电视</button>
+        <div id="config-toast" class="toast"></div>
+      </form>
+    </section>
+  </main>
+
+  <script src="./remote.js"></script>
+</body>
+</html>

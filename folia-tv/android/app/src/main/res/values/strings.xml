@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Folia TV</string>
+    <string name="title_activity_main">Folia TV</string>
+    <string name="package_name">top.izuna.foliatv</string>
+    <string name="custom_url_scheme">foliatv</string>
+</resources>

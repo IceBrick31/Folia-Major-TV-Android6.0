@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <!-- Deep obsidian stage background -->
+    <path
+        android:fillColor="#09090B"
+        android:pathData="M0,0h320v180h-320z" />
+    <!-- Subtle warm stage glow -->
+    <path
+        android:fillColor="#181926"
+        android:pathData="M0,0 L320,0 L320,110 L0,160 Z" />
+
+    <!-- Folia 4-block iconic 'F' mark -->
+    <!-- Red stem -->
+    <path
+        android:fillColor="#E3342A"
+        android:pathData="M56,42 h28 v44 h-28 z" />
+    <!-- Yellow top bar -->
+    <path
+        android:fillColor="#F7C918"
+        android:pathData="M90,42 h48 v24 h-48 z" />
+    <!-- Blue middle bar -->
+    <path
+        android:fillColor="#1F5BC6"
+        android:pathData="M56,92 h66 v22 h-66 z" />
+    <!-- White foot -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M56,120 h28 v20 h-28 z" />
+
+    <!-- Minimalist 'TV' badge accent bar -->
+    <path
+        android:fillColor="#F7C918"
+        android:pathData="M168,74 h96 v6 h-96 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M168,94 h72 v5 h-72 z" />
+    <path
+        android:fillColor="#71717A"
+        android:pathData="M168,112 h52 v4 h-52 z" />
+</vector>

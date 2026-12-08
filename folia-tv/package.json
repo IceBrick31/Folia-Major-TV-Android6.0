@@ -1,0 +1,38 @@
+{
+  "name": "folia-tv",
+  "version": "0.1.0",
+  "description": "Folia TV — Android TV Capacitor hybrid wrapper for chthollyphile/folia-major with 10ft D-Pad navigation, LAN phone remote, native local/USB music scanner, and CORS-free lyric/API proxy",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build:phone-remote": "node scripts/build-phone-remote.mjs",
+    "prepare:folia": "node scripts/prepare-folia-web.mjs",
+    "verify:android": "node scripts/verify-android-project.mjs",
+    "cap:sync": "npx cap sync android",
+    "check:all": "npm run typecheck && npm run test && npm run build:phone-remote && npm run verify:android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.4",
+    "@capacitor/core": "^7.4.4",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.4",
+    "@types/node": "^22.10.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "happy-dom": "^17.4.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}

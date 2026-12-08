@@ -1,0 +1,314 @@
+/* folia-tv/tv-addon/tvStyles.css */
+/* 10-foot Android TV focus styling, overscan safe-area, and translucent TV HUD dock. */
+
+:root {
+  --folia-tv-overscan: 24px;
+  --folia-tv-focus-color: #f7c918;
+  --folia-tv-focus-glow: rgba(247, 201, 24, 0.45);
+  --folia-tv-glass-bg: rgba(12, 13, 18, 0.88);
+  --folia-tv-card-bg: rgba(255, 255, 255, 0.07);
+  --folia-tv-card-border: rgba(255, 255, 255, 0.14);
+}
+
+/* Clear, unmistakable 10-foot TV focus indicator across both Folia UI and TV HUD */
+html.folia-tv-mode .folia-tv-focused,
+html.folia-tv-mode *:focus-visible {
+  outline: 3px solid var(--folia-tv-focus-color) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px var(--folia-tv-focus-glow), 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease, outline-color 140ms ease !important;
+  z-index: 30;
+}
+
+/* Floating subtle hint pill at bottom-right when HUD is closed */
+.folia-tv-fab-hint {
+  position: fixed;
+  right: calc(var(--folia-tv-overscan) + 12px);
+  bottom: calc(var(--folia-tv-overscan) + 12px);
+  z-index: 2147482000;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(12, 13, 18, 0.58);
+  color: rgba(255, 255, 255, 0.84);
+  font-family: system-ui, -apple-system, 'Noto Sans SC', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(16px);
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.folia-tv-fab-hint:hover,
+.folia-tv-fab-hint.folia-tv-focused {
+  opacity: 1;
+  transform: scale(1.04);
+}
+
+/* Fullscreen translucent TV HUD overlay */
+.folia-tv-hud-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--folia-tv-overscan);
+  background: radial-gradient(circle at 50% 25%, rgba(20, 24, 38, 0.72), rgba(7, 8, 12, 0.92));
+  backdrop-filter: blur(22px);
+  font-family: system-ui, -apple-system, 'Noto Sans SC', 'Segoe UI', sans-serif;
+  color: #f4f4f5;
+}
+
+.folia-tv-hud-shell {
+  width: min(1160px, 100%);
+  max-height: calc(100vh - var(--folia-tv-overscan) * 2);
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--folia-tv-glass-bg);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.folia-tv-hud-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 28px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.folia-tv-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.folia-tv-brand-mark {
+  display: grid;
+  grid-template-columns: repeat(2, 8px);
+  gap: 3px;
+}
+
+.folia-tv-brand-mark span {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.folia-tv-brand-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.folia-tv-brand-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.folia-tv-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.folia-tv-tab,
+.folia-tv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--folia-tv-card-border);
+  background: var(--folia-tv-card-bg);
+  color: #f4f4f5;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.folia-tv-tab.is-active,
+.folia-tv-btn.is-primary {
+  background: #f7c918;
+  color: #111318;
+  border-color: #f7c918;
+}
+
+.folia-tv-hud-body {
+  padding: 24px 28px 28px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.folia-tv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 14px;
+}
+
+.folia-tv-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--folia-tv-card-border);
+  background: var(--folia-tv-card-bg);
+  color: #f4f4f5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.folia-tv-card.is-selected {
+  border-color: #f7c918;
+  background: rgba(247, 201, 24, 0.16);
+}
+
+.folia-tv-card-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.folia-tv-card-desc {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.folia-tv-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+  margin: 0 0 12px;
+}
+
+.folia-tv-stage-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.folia-tv-now-playing {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 20px;
+}
+
+.folia-tv-cover {
+  width: 84px;
+  height: 84px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+.folia-tv-qr-panel {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.folia-tv-qr-box {
+  width: 240px;
+  height: 240px;
+  padding: 14px;
+  border-radius: 20px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.folia-tv-qr-box svg {
+  width: 100%;
+  height: 100%;
+}
+
+.folia-tv-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+.folia-tv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.folia-tv-field label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.folia-tv-field input[type='text'],
+.folia-tv-field input[type='url'],
+.folia-tv-field input[type='password'] {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.35);
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.folia-tv-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.folia-tv-track-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f4f4f5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.folia-tv-badge {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(247, 201, 24, 0.2);
+  color: #f7c918;
+}
+
+.folia-tv-footer-tips {
+  padding: 12px 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.56);
+}

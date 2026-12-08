@@ -77,8 +77,8 @@ class FoliaPlaybackService : Service(), FoliaPlayerController.Listener {
         val session = MediaSessionCompat(this, "FoliaTvNativeSession")
         session.setCallback(
             object : MediaSessionCompat.Callback() {
-                override fun onPlay() = ctrl.play()
-                override fun onPause() = ctrl.pause()
+                override fun onPlay() { ctrl.play() }
+                override fun onPause() { ctrl.pause() }
                 override fun onSkipToNext() = ctrl.playNext()
                 override fun onSkipToPrevious() = ctrl.playPrevious()
                 override fun onSeekTo(pos: Long) = ctrl.seekToSec(pos / 1000.0)
